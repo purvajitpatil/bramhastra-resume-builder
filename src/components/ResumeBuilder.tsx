@@ -10,7 +10,8 @@ import { EducationForm } from './forms/EducationForm';
 import { SkillsForm } from './forms/SkillsForm';
 import { ProjectsForm } from './forms/ProjectsForm';
 import { CertificationsForm } from './forms/CertificationsForm';
-import { ResumePreview } from './ResumePreview';
+import { MultiTemplatePreview } from './MultiTemplatePreview';
+import { TemplateSelection } from './TemplateSelection';
 import { ATSAnalytics } from './ATSAnalytics';
 import { Resume } from '@/types/resume';
 import { Download, FileText, Sparkles, BarChart3 } from 'lucide-react';
@@ -157,7 +158,8 @@ export function ResumeBuilder() {
               </CardHeader>
               <CardContent>
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
-                  <TabsList className="grid w-full grid-cols-6 mb-6">
+                  <TabsList className="grid w-full grid-cols-7 mb-6">
+                    <TabsTrigger value="templates">Templates</TabsTrigger>
                     <TabsTrigger value="personal">Personal</TabsTrigger>
                     <TabsTrigger value="experience">Experience</TabsTrigger>
                     <TabsTrigger value="education">Education</TabsTrigger>
@@ -168,6 +170,13 @@ export function ResumeBuilder() {
                       ATS
                     </TabsTrigger>
                   </TabsList>
+
+                  <TabsContent value="templates">
+                    <TemplateSelection
+                      selectedTemplate={resume.template}
+                      onTemplateSelect={(templateId) => updateResume('template', templateId)}
+                    />
+                  </TabsContent>
 
                   <TabsContent value="personal">
                     <PersonalInfoForm
@@ -221,7 +230,14 @@ export function ResumeBuilder() {
 
           {/* Preview */}
           <div className="lg:col-span-1">
-            <ResumePreview resume={resume} />
+            <Card className="h-fit sticky top-6 shadow-lg border-0 bg-gradient-to-br from-card to-resume-light/50">
+              <CardHeader>
+                <CardTitle className="text-center">Resume Preview</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <MultiTemplatePreview resume={resume} />
+              </CardContent>
+            </Card>
           </div>
         </div>
       </div>
