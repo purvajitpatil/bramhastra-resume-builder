@@ -1,5 +1,5 @@
 import jsPDF from 'jspdf';
-import html2canvas from 'html-to-image';
+import { toPng } from 'html-to-image';
 import { Resume } from '@/types/resume';
 
 export async function exportToPDF(resume: Resume) {
@@ -10,7 +10,7 @@ export async function exportToPDF(resume: Resume) {
     }
 
     // Create canvas from HTML element
-    const canvas = await html2canvas.toPng(element, {
+    const canvas = await toPng(element, {
       quality: 1,
       pixelRatio: 2,
       backgroundColor: '#ffffff',
