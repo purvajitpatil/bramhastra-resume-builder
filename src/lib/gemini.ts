@@ -4,7 +4,7 @@ const API_KEY = 'AIzaSyBfceAS0_qh1BSLU9ArD6ufKy28B38UTNo';
 
 const genAI = new GoogleGenerativeAI(API_KEY);
 
-export const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
+export const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
 export interface ATSScore {
   overall: number;
