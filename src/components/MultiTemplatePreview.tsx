@@ -6,6 +6,10 @@ import { CreativeTemplate } from './templates/CreativeTemplate';
 import { TechnicalTemplate } from './templates/TechnicalTemplate';
 import { ExecutiveTemplate } from './templates/ExecutiveTemplate';
 import { MinimalistTemplate } from './templates/MinimalistTemplate';
+import { AcademicTemplate } from './templates/AcademicTemplate';
+import { StartupTemplate } from './templates/StartupTemplate';
+import { GraphicTemplate } from './templates/GraphicTemplate';
+import { TechModernTemplate } from './templates/TechModernTemplate';
 
 interface MultiTemplatePreviewProps {
   resume: Resume;
@@ -24,6 +28,14 @@ export function MultiTemplatePreview({ resume }: MultiTemplatePreviewProps) {
         return <ExecutiveTemplate resume={resume} />;
       case 'minimalist':
         return <MinimalistTemplate resume={resume} />;
+      case 'academic':
+        return <AcademicTemplate resume={resume} />;
+      case 'startup':
+        return <StartupTemplate resume={resume} />;
+      case 'graphic':
+        return <GraphicTemplate resume={resume} />;
+      case 'techmodern':
+        return <TechModernTemplate resume={resume} />;
       case 'professional':
       default:
         return <ProfessionalTemplate resume={resume} />;

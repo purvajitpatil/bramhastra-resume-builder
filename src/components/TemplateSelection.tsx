@@ -52,6 +52,34 @@ const resumeTemplates: ResumeTemplate[] = [
     description: 'Ultra-clean design focusing on content over decoration',
     category: 'Modern',
     preview: '/templates/minimalist.png'
+  },
+  {
+    id: 'academic',
+    name: 'Academic Scholar',
+    description: 'Traditional academic layout for research and education roles',
+    category: 'Professional',
+    preview: '/templates/academic.png'
+  },
+  {
+    id: 'startup',
+    name: 'Startup Professional',
+    description: 'Dynamic sidebar design perfect for tech and startup environments',
+    category: 'Modern',
+    preview: '/templates/startup.png'
+  },
+  {
+    id: 'graphic',
+    name: 'Creative Designer',
+    description: 'Visually striking template with gradients for design professionals',
+    category: 'Creative',
+    preview: '/templates/graphic.png'
+  },
+  {
+    id: 'techmodern',
+    name: 'Tech Terminal',
+    description: 'Dark terminal-style design for developers and tech professionals',
+    category: 'Creative',
+    preview: '/templates/techmodern.png'
   }
 ];
 
