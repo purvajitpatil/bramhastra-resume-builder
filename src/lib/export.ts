@@ -32,18 +32,19 @@ export async function exportToPDF(resume: Resume) {
     // Wait for layout to update
     await new Promise(resolve => setTimeout(resolve, 300));
 
-    // Get the actual content height
-    const contentHeight = element.scrollHeight;
-    const a4HeightMm = 297;
+    // A4 dimensions in mm
     const a4WidthMm = 210;
+    const a4HeightMm = 297;
     
     // Convert mm to pixels (96 DPI)
     const mmToPx = 3.779527559;
-    const contentHeightPx = contentHeight;
-    const a4HeightPx = a4HeightMm * mmToPx;
     const a4WidthPx = a4WidthMm * mmToPx;
+    const a4HeightPx = a4HeightMm * mmToPx;
 
-    // Calculate number of pages needed
+    // Get the actual content height in pixels
+    const contentHeightPx = element.scrollHeight;
+    
+    // Calculate how many pages we actually need
     const pagesNeeded = Math.ceil(contentHeightPx / a4HeightPx);
 
     // Create PDF
@@ -105,7 +106,21 @@ export async function exportToPDF(resume: Resume) {
 
       // Convert canvas to data URL and add to PDF
       const pageDataUrl = canvas.toDataURL('image/png');
-      pdf.addImage(pageDataUrl, 'PNG', 0, 0, a4WidthMm, a4HeightMm);
+      
+      // Scale the image to fit the A4 page properly
+      const imgAspectRatio = a4WidthPx / pageHeight;
+      const pageAspectRatio = a4WidthMm / a4HeightMm;
+      
+      let imgWidth = a4WidthMm;
+      let imgHeight = a4HeightMm;
+      
+      // If the content is shorter than a full page, scale it down
+      if (pageHeight < a4HeightPx) {
+        const scale = pageHeight / a4HeightPx;
+        imgHeight = a4HeightMm * scale;
+      }
+      
+      pdf.addImage(pageDataUrl, 'PNG', 0, 0, imgWidth, imgHeight);
     }
 
     // Restore original styles
