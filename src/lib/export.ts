@@ -9,12 +9,40 @@ export async function exportToPDF(resume: Resume) {
       throw new Error('Resume preview element not found');
     }
 
-    // Create canvas from HTML element
-    const canvas = await toPng(element, {
-      quality: 1,
-      pixelRatio: 2,
-      backgroundColor: '#ffffff',
-    });
+    // Store original styles
+    const originalStyles = {
+      width: element.style.width,
+      height: element.style.height,
+      padding: element.style.padding,
+      margin: element.style.margin,
+      boxSizing: element.style.boxSizing,
+      overflow: element.style.overflow
+    };
+
+    // Set element to A4 dimensions for export
+    element.style.width = '210mm';
+    element.style.height = 'auto';
+    element.style.padding = '0';
+    element.style.margin = '0';
+    element.style.boxSizing = 'border-box';
+    element.style.overflow = 'visible';
+
+    // Wait for layout to update
+    await new Promise(resolve => setTimeout(resolve, 200));
+
+    // Calculate the actual height of the content
+    const contentHeight = element.scrollHeight;
+    const a4HeightMm = 297;
+    const a4WidthMm = 210;
+    
+    // Convert mm to pixels (assuming 96 DPI)
+    const mmToPx = 3.779527559;
+    const contentHeightPx = contentHeight * mmToPx;
+    const a4HeightPx = a4HeightMm * mmToPx;
+    const a4WidthPx = a4WidthMm * mmToPx;
+
+    // Determine if we need multiple pages
+    const pagesNeeded = Math.ceil(contentHeightPx / a4HeightPx);
 
     // Create PDF
     const pdf = new jsPDF({
@@ -23,33 +51,61 @@ export async function exportToPDF(resume: Resume) {
       format: 'a4',
     });
 
-    // Convert canvas to image and add to PDF
-    const imgData = canvas;
-    const imgWidth = 210; // A4 width in mm
-    const pageHeight = 295; // A4 height in mm
-    const imgHeight = (element.offsetHeight * imgWidth) / element.offsetWidth;
-    let heightLeft = imgHeight;
+    // For each page, render the appropriate portion
+    for (let page = 0; page < pagesNeeded; page++) {
+      if (page > 0) {
+        pdf.addPage();
+      }
 
-    let position = 0;
+      // Calculate the portion of content to render for this page
+      const startY = page * a4HeightPx;
+      const endY = Math.min((page + 1) * a4HeightPx, contentHeightPx);
 
-    // Add first page
-    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-    heightLeft -= pageHeight;
+      // Temporarily set the element to show only this page's content
+      element.style.height = `${endY - startY}px`;
+      element.style.transform = `translateY(-${startY}px)`;
 
-    // Add additional pages if needed
-    while (heightLeft >= 0) {
-      position = heightLeft - imgHeight;
-      pdf.addPage();
-      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-      heightLeft -= pageHeight;
+      // Wait for layout
+      await new Promise(resolve => setTimeout(resolve, 100));
+
+      // Render this page to PNG
+      const dataUrl = await toPng(element, {
+        quality: 1,
+        pixelRatio: 2,
+        width: a4WidthPx,
+        height: endY - startY,
+        backgroundColor: '#ffffff',
+        style: {
+          width: a4WidthPx + 'px',
+          height: (endY - startY) + 'px',
+          padding: '0',
+          margin: '0',
+          transform: `translateY(-${startY}px)`,
+        },
+      });
+
+      // Add this page to PDF
+      pdf.addImage(dataUrl, 'PNG', 0, 0, a4WidthMm, a4HeightMm);
     }
 
-    // Download the PDF
-    const fileName = `${resume.personalInfo.firstName}_${resume.personalInfo.lastName}_Resume.pdf`;
+    // Restore original styles
+    element.style.width = originalStyles.width;
+    element.style.height = originalStyles.height;
+    element.style.padding = originalStyles.padding;
+    element.style.margin = originalStyles.margin;
+    element.style.boxSizing = originalStyles.boxSizing;
+    element.style.overflow = originalStyles.overflow;
+    element.style.transform = '';
+
+    // Save PDF
+    const firstName = resume.personalInfo.firstName || 'Resume';
+    const lastName = resume.personalInfo.lastName || 'Document';
+    const fileName = `${firstName}_${lastName}_Resume.pdf`;
     pdf.save(fileName);
+
   } catch (error) {
     console.error('Error exporting PDF:', error);
-    throw new Error('Failed to export PDF');
+    throw new Error('Failed to export PDF. Please try again.');
   }
 }
 

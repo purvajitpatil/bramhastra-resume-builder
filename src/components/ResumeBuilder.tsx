@@ -143,9 +143,9 @@ export function ResumeBuilder() {
         </div>
 
         {/* Main Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {/* Forms */}
-          <div className="lg:col-span-2">
+          <div className="xl:col-span-2">
             <Card className="shadow-lg border-0 bg-gradient-to-br from-card to-card">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -229,13 +229,15 @@ export function ResumeBuilder() {
           </div>
 
           {/* Preview */}
-          <div className="lg:col-span-1">
+          <div className="xl:col-span-1">
             <Card className="h-fit sticky top-6 shadow-lg border-0 bg-gradient-to-br from-card to-resume-light/50">
               <CardHeader>
                 <CardTitle className="text-center">Resume Preview</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <MultiTemplatePreview resume={resume} />
+                <div className="bg-gray-50 p-4">
+                  <MultiTemplatePreview resume={resume} />
+                </div>
               </CardContent>
             </Card>
           </div>

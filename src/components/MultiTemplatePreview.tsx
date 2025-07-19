@@ -43,8 +43,15 @@ export function MultiTemplatePreview({ resume }: MultiTemplatePreviewProps) {
   };
 
   return (
-    <div id="resume-preview" className="bg-white text-black max-h-[800px] overflow-y-auto">
-      {renderTemplate()}
+    <div id="resume-preview" className="bg-white text-black max-h-[800px] overflow-y-auto w-full">
+      <div className="min-h-[297mm] w-[210mm] mx-auto shadow-lg bg-white" style={{ 
+        width: '210mm', 
+        minHeight: '297mm',
+        maxWidth: '210mm',
+        boxSizing: 'border-box'
+      }}>
+        {renderTemplate()}
+      </div>
     </div>
   );
 }

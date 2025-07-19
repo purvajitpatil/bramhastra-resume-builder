@@ -128,3 +128,42 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  /* Resume Preview Specific Styles */
+  #resume-preview {
+    @apply print:shadow-none print:border-none;
+  }
+
+  #resume-preview > div {
+    @apply print:shadow-none print:border-none;
+  }
+
+  /* Ensure proper text rendering in resume */
+  .text-resume-blue {
+    color: hsl(var(--resume-blue));
+  }
+
+  .text-resume-navy {
+    color: hsl(var(--resume-navy));
+  }
+
+  .text-resume-gray {
+    color: hsl(var(--resume-gray));
+  }
+
+  .bg-resume-light {
+    background-color: hsl(var(--resume-light));
+  }
+
+  /* Print styles for better PDF export */
+  @media print {
+    #resume-preview {
+      @apply shadow-none border-none bg-white;
+    }
+    
+    #resume-preview * {
+      @apply shadow-none border-gray-300;
+    }
+  }
+}
