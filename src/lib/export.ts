@@ -16,7 +16,8 @@ export async function exportToPDF(resume: Resume) {
       padding: element.style.padding,
       margin: element.style.margin,
       boxSizing: element.style.boxSizing,
-      overflow: element.style.overflow
+      overflow: element.style.overflow,
+      transform: element.style.transform
     };
 
     // Set element to A4 dimensions for export
@@ -26,22 +27,23 @@ export async function exportToPDF(resume: Resume) {
     element.style.margin = '0';
     element.style.boxSizing = 'border-box';
     element.style.overflow = 'visible';
+    element.style.transform = 'none';
 
     // Wait for layout to update
-    await new Promise(resolve => setTimeout(resolve, 200));
+    await new Promise(resolve => setTimeout(resolve, 300));
 
-    // Calculate the actual height of the content
+    // Get the actual content height
     const contentHeight = element.scrollHeight;
     const a4HeightMm = 297;
     const a4WidthMm = 210;
     
-    // Convert mm to pixels (assuming 96 DPI)
+    // Convert mm to pixels (96 DPI)
     const mmToPx = 3.779527559;
-    const contentHeightPx = contentHeight * mmToPx;
+    const contentHeightPx = contentHeight;
     const a4HeightPx = a4HeightMm * mmToPx;
     const a4WidthPx = a4WidthMm * mmToPx;
 
-    // Determine if we need multiple pages
+    // Calculate number of pages needed
     const pagesNeeded = Math.ceil(contentHeightPx / a4HeightPx);
 
     // Create PDF
@@ -51,41 +53,59 @@ export async function exportToPDF(resume: Resume) {
       format: 'a4',
     });
 
-    // For each page, render the appropriate portion
+    // Render the entire content as one image
+    const fullDataUrl = await toPng(element, {
+      quality: 1,
+      pixelRatio: 2,
+      width: a4WidthPx,
+      height: contentHeightPx,
+      backgroundColor: '#ffffff',
+      style: {
+        width: a4WidthPx + 'px',
+        height: contentHeightPx + 'px',
+        padding: '0',
+        margin: '0',
+        transform: 'none',
+      },
+    });
+
+    // Add pages to PDF
     for (let page = 0; page < pagesNeeded; page++) {
       if (page > 0) {
         pdf.addPage();
       }
 
-      // Calculate the portion of content to render for this page
+      // Calculate the portion of the image to show on this page
       const startY = page * a4HeightPx;
       const endY = Math.min((page + 1) * a4HeightPx, contentHeightPx);
+      const pageHeight = endY - startY;
 
-      // Temporarily set the element to show only this page's content
-      element.style.height = `${endY - startY}px`;
-      element.style.transform = `translateY(-${startY}px)`;
-
-      // Wait for layout
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      // Render this page to PNG
-      const dataUrl = await toPng(element, {
-        quality: 1,
-        pixelRatio: 2,
-        width: a4WidthPx,
-        height: endY - startY,
-        backgroundColor: '#ffffff',
-        style: {
-          width: a4WidthPx + 'px',
-          height: (endY - startY) + 'px',
-          padding: '0',
-          margin: '0',
-          transform: `translateY(-${startY}px)`,
-        },
+      // Create a canvas to extract this page's portion
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      
+      await new Promise((resolve) => {
+        img.onload = () => {
+          canvas.width = a4WidthPx;
+          canvas.height = pageHeight;
+          
+          if (ctx) {
+            // Draw the portion of the image for this page
+            ctx.drawImage(
+              img,
+              0, startY, a4WidthPx, pageHeight,  // Source rectangle
+              0, 0, a4WidthPx, pageHeight        // Destination rectangle
+            );
+          }
+          resolve(true);
+        };
+        img.src = fullDataUrl;
       });
 
-      // Add this page to PDF
-      pdf.addImage(dataUrl, 'PNG', 0, 0, a4WidthMm, a4HeightMm);
+      // Convert canvas to data URL and add to PDF
+      const pageDataUrl = canvas.toDataURL('image/png');
+      pdf.addImage(pageDataUrl, 'PNG', 0, 0, a4WidthMm, a4HeightMm);
     }
 
     // Restore original styles
@@ -95,7 +115,7 @@ export async function exportToPDF(resume: Resume) {
     element.style.margin = originalStyles.margin;
     element.style.boxSizing = originalStyles.boxSizing;
     element.style.overflow = originalStyles.overflow;
-    element.style.transform = '';
+    element.style.transform = originalStyles.transform;
 
     // Save PDF
     const firstName = resume.personalInfo.firstName || 'Resume';

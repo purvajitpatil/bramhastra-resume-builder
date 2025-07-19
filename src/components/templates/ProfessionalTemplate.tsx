@@ -16,10 +16,12 @@ export function ProfessionalTemplate({ resume }: ProfessionalTemplateProps) {
       boxSizing: 'border-box',
       padding: '25mm 20mm',
       fontSize: '11pt',
-      lineHeight: '1.4'
+      lineHeight: '1.4',
+      pageBreakInside: 'avoid',
+      breakInside: 'avoid'
     }}>
       {/* Header Section */}
-      <header className="mb-8">
+      <header className="mb-8" style={{ pageBreakAfter: 'avoid', breakAfter: 'avoid' }}>
         <div className="text-center border-b-2 border-blue-600 pb-4">
           <h1 className="text-3xl font-bold text-gray-900 mb-2 tracking-wide">
             {personalInfo.firstName} {personalInfo.lastName}
@@ -78,7 +80,7 @@ export function ProfessionalTemplate({ resume }: ProfessionalTemplateProps) {
 
       {/* Professional Summary */}
       {summary && (
-        <section className="mb-6">
+        <section className="mb-6" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
           <h2 className="text-lg font-bold text-gray-900 mb-3 border-b border-gray-300 pb-1">
             PROFESSIONAL SUMMARY
           </h2>
@@ -88,13 +90,17 @@ export function ProfessionalTemplate({ resume }: ProfessionalTemplateProps) {
 
       {/* Professional Experience */}
       {experience.length > 0 && (
-        <section className="mb-6">
+        <section className="mb-6" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
           <h2 className="text-lg font-bold text-gray-900 mb-4 border-b border-gray-300 pb-1">
             PROFESSIONAL EXPERIENCE
           </h2>
           <div className="space-y-5">
-            {experience.map((exp) => (
-              <div key={exp.id} className="relative">
+            {experience.map((exp, index) => (
+              <div key={exp.id} className="relative" style={{ 
+                pageBreakInside: 'avoid', 
+                breakInside: 'avoid',
+                pageBreakBefore: index > 0 ? 'auto' : 'auto'
+              }}>
                 <div className="flex justify-between items-start mb-2">
                   <div className="flex-1">
                     <h3 className="text-base font-bold text-gray-900">{exp.jobTitle}</h3>
@@ -131,13 +137,16 @@ export function ProfessionalTemplate({ resume }: ProfessionalTemplateProps) {
 
       {/* Education */}
       {education.length > 0 && (
-        <section className="mb-6">
+        <section className="mb-6" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
           <h2 className="text-lg font-bold text-gray-900 mb-4 border-b border-gray-300 pb-1">
             EDUCATION
           </h2>
           <div className="space-y-4">
             {education.map((edu) => (
-              <div key={edu.id} className="flex justify-between items-start">
+              <div key={edu.id} className="flex justify-between items-start" style={{ 
+                pageBreakInside: 'avoid', 
+                breakInside: 'avoid' 
+              }}>
                 <div className="flex-1">
                   <h3 className="text-base font-bold text-gray-900">{edu.degree}</h3>
                   <div className="text-blue-600 font-medium">{edu.school}</div>
@@ -155,7 +164,7 @@ export function ProfessionalTemplate({ resume }: ProfessionalTemplateProps) {
 
       {/* Skills */}
       {skills.length > 0 && (
-        <section className="mb-6">
+        <section className="mb-6" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
           <h2 className="text-lg font-bold text-gray-900 mb-4 border-b border-gray-300 pb-1">
             TECHNICAL SKILLS
           </h2>
@@ -167,7 +176,7 @@ export function ProfessionalTemplate({ resume }: ProfessionalTemplateProps) {
                 return acc;
               }, {} as Record<string, typeof skills>)
             ).map(([category, categorySkills]) => (
-              <div key={category}>
+              <div key={category} style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
                 <h4 className="font-semibold text-gray-900 text-sm mb-2">{category}:</h4>
                 <div className="flex flex-wrap gap-2">
                   {categorySkills.map((skill, index) => (
@@ -184,13 +193,17 @@ export function ProfessionalTemplate({ resume }: ProfessionalTemplateProps) {
 
       {/* Projects */}
       {projects.length > 0 && (
-        <section className="mb-6">
+        <section className="mb-6" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
           <h2 className="text-lg font-bold text-gray-900 mb-4 border-b border-gray-300 pb-1">
             KEY PROJECTS
           </h2>
           <div className="space-y-4">
-            {projects.map((project) => (
-              <div key={project.id} className="border-l-4 border-blue-600 pl-4">
+            {projects.map((project, index) => (
+              <div key={project.id} className="border-l-4 border-blue-600 pl-4" style={{ 
+                pageBreakInside: 'avoid', 
+                breakInside: 'avoid',
+                pageBreakBefore: index > 0 ? 'auto' : 'auto'
+              }}>
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="text-base font-bold text-gray-900">{project.name}</h3>
                   <div className="text-sm text-gray-600 text-right ml-4">
@@ -231,13 +244,16 @@ export function ProfessionalTemplate({ resume }: ProfessionalTemplateProps) {
 
       {/* Certifications */}
       {certifications.length > 0 && (
-        <section className="mb-6">
+        <section className="mb-6" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
           <h2 className="text-lg font-bold text-gray-900 mb-4 border-b border-gray-300 pb-1">
             CERTIFICATIONS
           </h2>
           <div className="space-y-3">
             {certifications.map((cert) => (
-              <div key={cert.id} className="flex justify-between items-start">
+              <div key={cert.id} className="flex justify-between items-start" style={{ 
+                pageBreakInside: 'avoid', 
+                breakInside: 'avoid' 
+              }}>
                 <div className="flex-1">
                   <h3 className="text-base font-bold text-gray-900">{cert.name}</h3>
                   <div className="text-blue-600 font-medium">{cert.issuer}</div>
