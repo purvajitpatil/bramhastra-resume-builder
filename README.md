@@ -6,6 +6,16 @@
 
 `React 18` `TypeScript` `Vite` `Tailwind CSS` `shadcn/ui` `Gemini API`
 
+## Screenshots
+
+![Editor with the live preview on the right](screenshots/editor.png)
+
+| Templates | Skills |
+|---|---|
+| ![Templates](screenshots/templates.png) | ![Skills](screenshots/skills.png) |
+
+The person in the resume is made up.
+
 ## Features
 
 - **Guided forms** for personal details, experience, education, skills, projects and certifications.

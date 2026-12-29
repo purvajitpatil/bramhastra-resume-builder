@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Resume } from '@/types/resume';
 import { ProfessionalTemplate } from './templates/ProfessionalTemplate';
 import { ModernTemplate } from './templates/ModernTemplate';
@@ -15,7 +15,20 @@ interface MultiTemplatePreviewProps {
   resume: Resume;
 }
 
+const A4_WIDTH_PX = 794; // 210mm at 96 DPI
+
 export function MultiTemplatePreview({ resume }: MultiTemplatePreviewProps) {
+  // Shrink the A4 page to the width of the panel. The export reads #resume-preview, which stays at full size.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const observer = new ResizeObserver(([entry]) => setZoom(Math.min(1, entry.contentRect.width / A4_WIDTH_PX)));
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, []);
+
   const renderTemplate = () => {
     switch (resume.template) {
       case 'modern':
@@ -43,7 +56,9 @@ export function MultiTemplatePreview({ resume }: MultiTemplatePreviewProps) {
   };
 
   return (
-    <div id="resume-preview" className="bg-white text-black max-h-[800px] overflow-y-auto w-full">
+    <div ref={panelRef} className="w-full overflow-hidden">
+    <div style={{ zoom }}>
+    <div id="resume-preview" className="bg-white text-black w-full">
       <div className="min-h-[297mm] w-[210mm] mx-auto shadow-lg bg-white" style={{ 
         width: '210mm', 
         minHeight: '297mm',
@@ -52,6 +67,8 @@ export function MultiTemplatePreview({ resume }: MultiTemplatePreviewProps) {
       }}>
         {renderTemplate()}
       </div>
+    </div>
+    </div>
     </div>
   );
 }

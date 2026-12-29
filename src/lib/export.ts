@@ -44,8 +44,8 @@ export async function exportToPDF(resume: Resume) {
     // Get the actual content height in pixels
     const contentHeightPx = element.scrollHeight;
     
-    // Calculate how many pages we actually need
-    const pagesNeeded = Math.ceil(contentHeightPx / a4HeightPx);
+    // A one-page resume measures 1123px against 1122.52px, so ignore overflow under a pixel
+    const pagesNeeded = Math.max(1, Math.ceil((contentHeightPx - 1) / a4HeightPx));
 
     // Create PDF
     const pdf = new jsPDF({
@@ -54,10 +54,11 @@ export async function exportToPDF(resume: Resume) {
       format: 'a4',
     });
 
-    // Render the entire content as one image
+    // Render the entire content as one image, at twice the size so that text stays sharp
+    const PIXEL_RATIO = 2;
     const fullDataUrl = await toPng(element, {
       quality: 1,
-      pixelRatio: 2,
+      pixelRatio: PIXEL_RATIO,
       width: a4WidthPx,
       height: contentHeightPx,
       backgroundColor: '#ffffff',
@@ -88,15 +89,15 @@ export async function exportToPDF(resume: Resume) {
       
       await new Promise((resolve) => {
         img.onload = () => {
-          canvas.width = a4WidthPx;
-          canvas.height = pageHeight;
+          canvas.width = a4WidthPx * PIXEL_RATIO;
+          canvas.height = pageHeight * PIXEL_RATIO;
           
           if (ctx) {
             // Draw the portion of the image for this page
             ctx.drawImage(
               img,
-              0, startY, a4WidthPx, pageHeight,  // Source rectangle
-              0, 0, a4WidthPx, pageHeight        // Destination rectangle
+              0, startY * PIXEL_RATIO, canvas.width, canvas.height,  // Source rectangle
+              0, 0, canvas.width, canvas.height        // Destination rectangle
             );
           }
           resolve(true);
